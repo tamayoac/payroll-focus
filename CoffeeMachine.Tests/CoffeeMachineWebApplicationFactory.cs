@@ -13,9 +13,9 @@ public class CoffeeMachineWebApplicationFactory : WebApplicationFactory<Program>
     {
         builder.ConfigureServices(services =>
         {
-            var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(IDateTimeProvider));
-            if (descriptor != null)
-                services.Remove(descriptor);
+            var existing = services.SingleOrDefault(d => d.ServiceType == typeof(IDateTimeProvider));
+            if (existing != null)
+                services.Remove(existing);
 
             services.AddSingleton<IDateTimeProvider>(FakeDateTimeProvider);
         });

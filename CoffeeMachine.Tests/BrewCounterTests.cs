@@ -15,27 +15,28 @@ public class BrewCounterTests
     }
 
     [Fact]
-    public void Reset_SetsCountBackToZero()
+    public void Reset_StartsCountingFromZeroAgain()
     {
         var counter = new BrewCounter();
         counter.Increment();
         counter.Increment();
-
         counter.Reset();
 
         Assert.Equal(1, counter.Increment());
     }
 
     [Fact]
-    public async Task Increment_IsThreadSafe()
+    public async Task Increment_HandlesParallelAccess()
     {
         var counter = new BrewCounter();
-        var tasks = Enumerable.Range(0, 100)
+        const int totalCalls = 100;
+
+        var tasks = Enumerable.Range(0, totalCalls)
             .Select(_ => Task.Run(() => counter.Increment()))
             .ToArray();
 
         await Task.WhenAll(tasks);
 
-        Assert.Equal(101, counter.Increment());
+        Assert.Equal(totalCalls + 1, counter.Increment());
     }
 }

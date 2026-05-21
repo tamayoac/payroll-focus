@@ -8,88 +8,64 @@ namespace CoffeeMachine.Tests;
 
 public class BrewCoffeeEveryFifthCallTests
 {
-    [Fact]
-    public async Task BrewCoffee_FifthCall_Returns503()
+    private WebApplicationFactory<Program> CreateIsolatedFactory()
     {
-        await using var factory = new WebApplicationFactory<Program>()
+        return new WebApplicationFactory<Program>()
             .WithWebHostBuilder(builder =>
             {
                 builder.ConfigureServices(services =>
                 {
-                    var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(IDateTimeProvider));
-                    if (descriptor != null)
-                        services.Remove(descriptor);
+                    var existing = services.SingleOrDefault(d => d.ServiceType == typeof(IDateTimeProvider));
+                    if (existing != null)
+                        services.Remove(existing);
 
                     services.AddSingleton<IDateTimeProvider>(new FakeDateTimeProvider());
                 });
             });
+    }
 
+    [Fact]
+    public async Task FifthCall_Returns503_ServiceUnavailable()
+    {
+        await using var factory = CreateIsolatedFactory();
         var client = factory.CreateClient();
 
         for (int i = 1; i <= 4; i++)
         {
-            var response = await client.GetAsync("/brew-coffee");
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var ok = await client.GetAsync("/brew-coffee");
+            Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
         }
 
-        var fifthResponse = await client.GetAsync("/brew-coffee");
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, fifthResponse.StatusCode);
+        var fifth = await client.GetAsync("/brew-coffee");
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, fifth.StatusCode);
 
-        var fifthContent = await fifthResponse.Content.ReadAsStringAsync();
-        Assert.Empty(fifthContent);
+        var body = await fifth.Content.ReadAsStringAsync();
+        Assert.Empty(body);
     }
 
     [Fact]
-    public async Task BrewCoffee_TenthCall_AlsoReturns503()
+    public async Task TenthCall_AlsoReturns503()
     {
-        await using var factory = new WebApplicationFactory<Program>()
-            .WithWebHostBuilder(builder =>
-            {
-                builder.ConfigureServices(services =>
-                {
-                    var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(IDateTimeProvider));
-                    if (descriptor != null)
-                        services.Remove(descriptor);
-
-                    services.AddSingleton<IDateTimeProvider>(new FakeDateTimeProvider());
-                });
-            });
-
+        await using var factory = CreateIsolatedFactory();
         var client = factory.CreateClient();
 
         for (int i = 1; i <= 9; i++)
-        {
             await client.GetAsync("/brew-coffee");
-        }
 
-        var tenthResponse = await client.GetAsync("/brew-coffee");
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, tenthResponse.StatusCode);
+        var tenth = await client.GetAsync("/brew-coffee");
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, tenth.StatusCode);
     }
 
     [Fact]
-    public async Task BrewCoffee_SixthCall_ReturnsOkAfterFifth503()
+    public async Task SixthCall_ReturnsOk_AfterFifthWas503()
     {
-        await using var factory = new WebApplicationFactory<Program>()
-            .WithWebHostBuilder(builder =>
-            {
-                builder.ConfigureServices(services =>
-                {
-                    var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(IDateTimeProvider));
-                    if (descriptor != null)
-                        services.Remove(descriptor);
-
-                    services.AddSingleton<IDateTimeProvider>(new FakeDateTimeProvider());
-                });
-            });
-
+        await using var factory = CreateIsolatedFactory();
         var client = factory.CreateClient();
 
         for (int i = 1; i <= 5; i++)
-        {
             await client.GetAsync("/brew-coffee");
-        }
 
-        var sixthResponse = await client.GetAsync("/brew-coffee");
-        Assert.Equal(HttpStatusCode.OK, sixthResponse.StatusCode);
+        var sixth = await client.GetAsync("/brew-coffee");
+        Assert.Equal(HttpStatusCode.OK, sixth.StatusCode);
     }
 }

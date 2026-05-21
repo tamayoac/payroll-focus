@@ -6,20 +6,19 @@ namespace CoffeeMachine.Tests;
 public class BrewCoffeeEndpointTests : IClassFixture<CoffeeMachineWebApplicationFactory>
 {
     private readonly CoffeeMachineWebApplicationFactory _factory;
-    private readonly HttpClient _client;
 
     public BrewCoffeeEndpointTests(CoffeeMachineWebApplicationFactory factory)
     {
         _factory = factory;
-        _client = factory.CreateClient();
     }
 
     [Fact]
-    public async Task BrewCoffee_ReturnsOk_WithMessageAndPreparedDate()
+    public async Task ReturnsOk_WithExpectedJsonStructure()
     {
         _factory.FakeDateTimeProvider.Now = new DateTimeOffset(2024, 6, 15, 10, 30, 0, TimeSpan.FromHours(8));
 
-        var response = await _client.GetAsync("/brew-coffee");
+        using var client = _factory.CreateClient();
+        var response = await client.GetAsync("/brew-coffee");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
@@ -33,7 +32,7 @@ public class BrewCoffeeEndpointTests : IClassFixture<CoffeeMachineWebApplication
     }
 
     [Fact]
-    public async Task BrewCoffee_PreparedDate_IsIso8601Format()
+    public async Task PreparedField_FormattedAsIso8601_WithTimezone()
     {
         _factory.FakeDateTimeProvider.Now = new DateTimeOffset(2024, 2, 3, 11, 56, 24, TimeSpan.FromHours(9));
 
@@ -47,7 +46,7 @@ public class BrewCoffeeEndpointTests : IClassFixture<CoffeeMachineWebApplication
     }
 
     [Fact]
-    public async Task BrewCoffee_ReturnTeapot418_OnAprilFirst()
+    public async Task OnAprilFirst_Returns418_WithEmptyBody()
     {
         _factory.FakeDateTimeProvider.Now = new DateTimeOffset(2024, 4, 1, 10, 0, 0, TimeSpan.FromHours(8));
 
@@ -61,7 +60,7 @@ public class BrewCoffeeEndpointTests : IClassFixture<CoffeeMachineWebApplication
     }
 
     [Fact]
-    public async Task BrewCoffee_ReturnTeapot418_OnAprilFirst_RegardlessOfTime()
+    public async Task OnAprilFirst_Returns418_RegardlessOfTimezone()
     {
         _factory.FakeDateTimeProvider.Now = new DateTimeOffset(2024, 4, 1, 23, 59, 59, TimeSpan.FromHours(-5));
 
