@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="../buildMultiTargeting/CoffeeMachine.Api.props" />
-</Project>
