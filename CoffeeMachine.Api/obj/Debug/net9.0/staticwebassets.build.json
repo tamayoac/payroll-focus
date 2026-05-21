@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "occRTLEfsJGCs6OBSxyb3KjbDYOxKXhe/ES6WMLuKwE=",
+  "Source": "CoffeeMachine.Api",
+  "BasePath": "_content/CoffeeMachine.Api",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}
