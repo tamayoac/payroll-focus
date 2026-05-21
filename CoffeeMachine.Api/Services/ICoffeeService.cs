@@ -4,7 +4,7 @@ namespace CoffeeMachine.Api.Services;
 
 public interface ICoffeeService
 {
-    BrewResult Brew();
+    Task<BrewResult> BrewAsync();
 }
 
 public class BrewResult

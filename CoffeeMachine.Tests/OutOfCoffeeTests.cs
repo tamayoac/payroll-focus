@@ -14,13 +14,19 @@ public class OutOfCoffeeTests
             {
                 b.ConfigureServices(services =>
                 {
-                    var existing = services.SingleOrDefault(d => d.ServiceType == typeof(IClock));
-                    if (existing != null)
-                        services.Remove(existing);
-
-                    services.AddSingleton<IClock>(new TestClock());
+                    Replace<IClock>(services, new TestClock());
+                    Replace<IWeatherService>(services, new StubWeatherService());
                 });
             });
+    }
+
+    private static void Replace<T>(IServiceCollection services, T impl) where T : class
+    {
+        var existing = services.SingleOrDefault(d => d.ServiceType == typeof(T));
+        if (existing != null)
+            services.Remove(existing);
+
+        services.AddSingleton(typeof(T), impl);
     }
 
     [Fact]

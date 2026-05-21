@@ -15,9 +15,9 @@ public class CoffeeController : ControllerBase
     }
 
     [HttpGet("brew-coffee")]
-    public IActionResult BrewCoffee()
+    public async Task<IActionResult> BrewCoffee()
     {
-        var result = _coffeeService.Brew();
+        var result = await _coffeeService.BrewAsync();
 
         if (result.Body == null)
         {
