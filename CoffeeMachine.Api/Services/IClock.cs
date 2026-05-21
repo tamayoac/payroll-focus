@@ -1,6 +1,6 @@
 namespace CoffeeMachine.Api.Services;
 
-public interface IDateTimeProvider
+public interface IClock
 {
     DateTimeOffset Now { get; }
 }

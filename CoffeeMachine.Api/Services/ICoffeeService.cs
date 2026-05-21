@@ -2,7 +2,7 @@ using CoffeeMachine.Api.Models;
 
 namespace CoffeeMachine.Api.Services;
 
-public interface ICoffeeBrewingService
+public interface ICoffeeService
 {
     BrewResult Brew();
 }
@@ -10,9 +10,9 @@ public interface ICoffeeBrewingService
 public class BrewResult
 {
     public int StatusCode { get; }
-    public BrewCoffeeResponse? Body { get; }
+    public CoffeeResponse? Body { get; }
 
-    private BrewResult(int statusCode, BrewCoffeeResponse? body = null)
+    private BrewResult(int statusCode, CoffeeResponse? body = null)
     {
         StatusCode = statusCode;
         Body = body;
@@ -20,5 +20,5 @@ public class BrewResult
 
     public static BrewResult Teapot() => new(418);
     public static BrewResult OutOfCoffee() => new(503);
-    public static BrewResult Success(BrewCoffeeResponse response) => new(200, response);
+    public static BrewResult Success(CoffeeResponse response) => new(200, response);
 }

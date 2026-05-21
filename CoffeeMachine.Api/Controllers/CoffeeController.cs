@@ -7,17 +7,17 @@ namespace CoffeeMachine.Api.Controllers;
 [Route("")]
 public class CoffeeController : ControllerBase
 {
-    private readonly ICoffeeBrewingService _brewingService;
+    private readonly ICoffeeService _coffeeService;
 
-    public CoffeeController(ICoffeeBrewingService brewingService)
+    public CoffeeController(ICoffeeService coffeeService)
     {
-        _brewingService = brewingService;
+        _coffeeService = coffeeService;
     }
 
     [HttpGet("brew-coffee")]
     public IActionResult BrewCoffee()
     {
-        var result = _brewingService.Brew();
+        var result = _coffeeService.Brew();
 
         if (result.Body == null)
         {

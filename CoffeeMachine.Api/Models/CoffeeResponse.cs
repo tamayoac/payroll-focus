@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace CoffeeMachine.Api.Models;
 
-public class BrewCoffeeResponse
+public class CoffeeResponse
 {
     [JsonPropertyName("message")]
     public string Message { get; set; } = string.Empty;

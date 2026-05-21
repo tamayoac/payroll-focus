@@ -1,6 +1,6 @@
 namespace CoffeeMachine.Api.Services;
 
-public class DateTimeProvider : IDateTimeProvider
+public class SystemClock : IClock
 {
     public DateTimeOffset Now => DateTimeOffset.Now;
 }

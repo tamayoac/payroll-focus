@@ -2,12 +2,12 @@ using CoffeeMachine.Api.Services;
 
 namespace CoffeeMachine.Tests;
 
-public class BrewCounterTests
+public class RequestCounterTests
 {
     [Fact]
-    public void Increment_ReturnsSequentialValues()
+    public void Increment_Sequential()
     {
-        var counter = new BrewCounter();
+        var counter = new RequestCounter();
 
         Assert.Equal(1, counter.Increment());
         Assert.Equal(2, counter.Increment());
@@ -15,9 +15,9 @@ public class BrewCounterTests
     }
 
     [Fact]
-    public void Reset_StartsCountingFromZeroAgain()
+    public void Reset_BackToZero()
     {
-        var counter = new BrewCounter();
+        var counter = new RequestCounter();
         counter.Increment();
         counter.Increment();
         counter.Reset();
@@ -26,17 +26,17 @@ public class BrewCounterTests
     }
 
     [Fact]
-    public async Task Increment_HandlesParallelAccess()
+    public async Task Increment_ThreadSafe()
     {
-        var counter = new BrewCounter();
-        const int totalCalls = 100;
+        var counter = new RequestCounter();
+        const int total = 100;
 
-        var tasks = Enumerable.Range(0, totalCalls)
+        var tasks = Enumerable.Range(0, total)
             .Select(_ => Task.Run(() => counter.Increment()))
             .ToArray();
 
         await Task.WhenAll(tasks);
 
-        Assert.Equal(totalCalls + 1, counter.Increment());
+        Assert.Equal(total + 1, counter.Increment());
     }
 }

@@ -5,19 +5,19 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CoffeeMachine.Tests;
 
-public class CoffeeMachineWebApplicationFactory : WebApplicationFactory<Program>
+public class ApiFactory : WebApplicationFactory<Program>
 {
-    public FakeDateTimeProvider FakeDateTimeProvider { get; } = new();
+    public TestClock Clock { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureServices(services =>
         {
-            var existing = services.SingleOrDefault(d => d.ServiceType == typeof(IDateTimeProvider));
+            var existing = services.SingleOrDefault(d => d.ServiceType == typeof(IClock));
             if (existing != null)
                 services.Remove(existing);
 
-            services.AddSingleton<IDateTimeProvider>(FakeDateTimeProvider);
+            services.AddSingleton<IClock>(Clock);
         });
     }
 }

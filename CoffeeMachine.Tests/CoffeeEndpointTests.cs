@@ -3,19 +3,19 @@ using System.Text.Json;
 
 namespace CoffeeMachine.Tests;
 
-public class BrewCoffeeEndpointTests : IClassFixture<CoffeeMachineWebApplicationFactory>
+public class CoffeeEndpointTests : IClassFixture<ApiFactory>
 {
-    private readonly CoffeeMachineWebApplicationFactory _factory;
+    private readonly ApiFactory _factory;
 
-    public BrewCoffeeEndpointTests(CoffeeMachineWebApplicationFactory factory)
+    public CoffeeEndpointTests(ApiFactory factory)
     {
         _factory = factory;
     }
 
     [Fact]
-    public async Task ReturnsOk_WithExpectedJsonStructure()
+    public async Task ReturnsOk_WithExpectedJson()
     {
-        _factory.FakeDateTimeProvider.Now = new DateTimeOffset(2024, 6, 15, 10, 30, 0, TimeSpan.FromHours(8));
+        _factory.Clock.Now = new DateTimeOffset(2024, 6, 15, 10, 30, 0, TimeSpan.FromHours(8));
 
         using var client = _factory.CreateClient();
         var response = await client.GetAsync("/brew-coffee");
@@ -32,9 +32,9 @@ public class BrewCoffeeEndpointTests : IClassFixture<CoffeeMachineWebApplication
     }
 
     [Fact]
-    public async Task PreparedField_FormattedAsIso8601_WithTimezone()
+    public async Task PreparedField_IsIso8601()
     {
-        _factory.FakeDateTimeProvider.Now = new DateTimeOffset(2024, 2, 3, 11, 56, 24, TimeSpan.FromHours(9));
+        _factory.Clock.Now = new DateTimeOffset(2024, 2, 3, 11, 56, 24, TimeSpan.FromHours(9));
 
         using var client = _factory.CreateClient();
         var response = await client.GetAsync("/brew-coffee");
@@ -46,9 +46,9 @@ public class BrewCoffeeEndpointTests : IClassFixture<CoffeeMachineWebApplication
     }
 
     [Fact]
-    public async Task OnAprilFirst_Returns418_WithEmptyBody()
+    public async Task AprilFirst_Returns418_EmptyBody()
     {
-        _factory.FakeDateTimeProvider.Now = new DateTimeOffset(2024, 4, 1, 10, 0, 0, TimeSpan.FromHours(8));
+        _factory.Clock.Now = new DateTimeOffset(2024, 4, 1, 10, 0, 0, TimeSpan.FromHours(8));
 
         using var client = _factory.CreateClient();
         var response = await client.GetAsync("/brew-coffee");
@@ -60,9 +60,9 @@ public class BrewCoffeeEndpointTests : IClassFixture<CoffeeMachineWebApplication
     }
 
     [Fact]
-    public async Task OnAprilFirst_Returns418_RegardlessOfTimezone()
+    public async Task AprilFirst_Returns418_AnyTimezone()
     {
-        _factory.FakeDateTimeProvider.Now = new DateTimeOffset(2024, 4, 1, 23, 59, 59, TimeSpan.FromHours(-5));
+        _factory.Clock.Now = new DateTimeOffset(2024, 4, 1, 23, 59, 59, TimeSpan.FromHours(-5));
 
         using var client = _factory.CreateClient();
         var response = await client.GetAsync("/brew-coffee");

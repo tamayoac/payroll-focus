@@ -1,6 +1,4 @@
--- Section 1: Query Writing
-
--- 1. Top 3 employees by total net salary paid in 2024
+-- 1.
 SELECT e.name, e.department, SUM(p.net_salary) AS total_net_salary
 FROM Employees e
 INNER JOIN Payroll p ON e.employee_id = p.employee_id
@@ -10,7 +8,7 @@ ORDER BY total_net_salary DESC
 LIMIT 3;
 
 
--- 2. Department-level summary
+-- 2.
 SELECT
     e.department,
     SUM(p.gross_salary) AS total_gross_salary,
@@ -21,10 +19,7 @@ INNER JOIN Payroll p ON e.employee_id = p.employee_id
 GROUP BY e.department;
 
 
--- Section 2: Joins & Subqueries
-
--- 3. Employees who did not receive any payroll in 2024
--- Using LEFT JOIN approach: join on the 2024 records, keep only those with no match
+-- 3.
 SELECT e.employee_id, e.name, e.department, e.hire_date
 FROM Employees e
 LEFT JOIN Payroll p
@@ -33,16 +28,8 @@ LEFT JOIN Payroll p
     AND p.pay_date < '2025-01-01'
 WHERE p.payroll_id IS NULL;
 
--- Could also use NOT EXISTS if you prefer correlated subquery style:
--- SELECT e.* FROM Employees e
--- WHERE NOT EXISTS (
---     SELECT 1 FROM Payroll p
---     WHERE p.employee_id = e.employee_id
---       AND p.pay_date >= '2024-01-01' AND p.pay_date < '2025-01-01'
--- );
 
-
--- 4. Each employee's most recent pay date and net salary
+-- 4.
 SELECT e.name, e.department, p.pay_date AS most_recent_pay_date, p.net_salary
 FROM Employees e
 INNER JOIN Payroll p ON e.employee_id = p.employee_id
@@ -53,45 +40,35 @@ WHERE p.pay_date = (
 );
 
 
--- Section 3: Performance & Optimization
-
--- 5. Which columns to index in Payroll for pay_date filtering + employee_id aggregation?
---
--- I'd create two composite indexes:
---
-CREATE INDEX ix_payroll_empid_paydate ON Payroll(employee_id, pay_date);
-CREATE INDEX ix_payroll_paydate_empid ON Payroll(pay_date, employee_id)
+-- 5.
+CREATE INDEX ix_payroll_emp_date ON Payroll(employee_id, pay_date);
+CREATE INDEX ix_payroll_date_emp ON Payroll(pay_date, employee_id)
     INCLUDE (gross_salary, tax_amount, net_salary);
---
--- Reasoning:
--- The first one covers queries grouped/filtered by employee then ordered by date
--- (e.g. "most recent pay date per employee"). B-tree left-prefix matching works
--- well here since employee_id leads.
---
--- The second one supports date-range filters (WHERE pay_date BETWEEN ...) followed
--- by employee grouping. Adding INCLUDE makes it a covering index so the engine
--- doesn't need to go back to the table for the salary columns.
+
+/*
+First index supports grouping/filtering by employee_id then ordering by pay_date 
+(benefits "most recent pay date per employee" queries via B-tree prefix matching).
+
+Second index supports date-range WHERE clauses followed by employee_id grouping.
+INCLUDE columns make it a covering index so the query avoids table lookups entirely.
+*/
 
 
--- 6. Why is this query inefficient?
---    SELECT * FROM Payroll WHERE YEAR(pay_date) = 2024;
---
--- The YEAR() function wraps the column, making the predicate non-sargable.
--- The engine can't do an index seek on pay_date because it has to compute
--- YEAR() for every single row first (full table scan).
---
--- Fix: use a range predicate so the index on pay_date can be used directly.
+-- 6.
+/*
+Original: SELECT * FROM Payroll WHERE YEAR(pay_date) = 2024;
 
+Problem: wrapping pay_date in YEAR() makes the predicate non-sargable — 
+the engine evaluates the function on every row (full table scan) 
+instead of seeking into an index on pay_date.
+
+Optimized:
+*/
 SELECT * FROM Payroll
 WHERE pay_date >= '2024-01-01' AND pay_date < '2025-01-01';
 
--- This lets the optimizer perform an index range scan instead of a full scan.
--- Also consider replacing SELECT * with only needed columns to reduce I/O.
 
-
--- Section 4: Bonus
-
--- 7. Rank employees by total net salary within department (window function)
+-- 7.
 SELECT
     e.name,
     e.department,

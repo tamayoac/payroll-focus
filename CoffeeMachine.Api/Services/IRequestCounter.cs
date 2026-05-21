@@ -1,6 +1,6 @@
 namespace CoffeeMachine.Api.Services;
 
-public interface IBrewCounter
+public interface IRequestCounter
 {
     int Increment();
     void Reset();

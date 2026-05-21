@@ -1,33 +1,32 @@
 using System.Net;
 using CoffeeMachine.Api.Services;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CoffeeMachine.Tests;
 
-public class BrewCoffeeEveryFifthCallTests
+public class OutOfCoffeeTests
 {
-    private WebApplicationFactory<Program> CreateIsolatedFactory()
+    private WebApplicationFactory<Program> BuildFactory()
     {
         return new WebApplicationFactory<Program>()
-            .WithWebHostBuilder(builder =>
+            .WithWebHostBuilder(b =>
             {
-                builder.ConfigureServices(services =>
+                b.ConfigureServices(services =>
                 {
-                    var existing = services.SingleOrDefault(d => d.ServiceType == typeof(IDateTimeProvider));
+                    var existing = services.SingleOrDefault(d => d.ServiceType == typeof(IClock));
                     if (existing != null)
                         services.Remove(existing);
 
-                    services.AddSingleton<IDateTimeProvider>(new FakeDateTimeProvider());
+                    services.AddSingleton<IClock>(new TestClock());
                 });
             });
     }
 
     [Fact]
-    public async Task FifthCall_Returns503_ServiceUnavailable()
+    public async Task FifthCall_Returns503()
     {
-        await using var factory = CreateIsolatedFactory();
+        await using var factory = BuildFactory();
         var client = factory.CreateClient();
 
         for (int i = 1; i <= 4; i++)
@@ -44,9 +43,9 @@ public class BrewCoffeeEveryFifthCallTests
     }
 
     [Fact]
-    public async Task TenthCall_AlsoReturns503()
+    public async Task TenthCall_Also503()
     {
-        await using var factory = CreateIsolatedFactory();
+        await using var factory = BuildFactory();
         var client = factory.CreateClient();
 
         for (int i = 1; i <= 9; i++)
@@ -57,9 +56,9 @@ public class BrewCoffeeEveryFifthCallTests
     }
 
     [Fact]
-    public async Task SixthCall_ReturnsOk_AfterFifthWas503()
+    public async Task SixthCall_BackToOk()
     {
-        await using var factory = CreateIsolatedFactory();
+        await using var factory = BuildFactory();
         var client = factory.CreateClient();
 
         for (int i = 1; i <= 5; i++)

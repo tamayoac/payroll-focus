@@ -1,6 +1,6 @@
 namespace CoffeeMachine.Api.Services;
 
-public class BrewCounter : IBrewCounter
+public class RequestCounter : IRequestCounter
 {
     private int _count;
 
